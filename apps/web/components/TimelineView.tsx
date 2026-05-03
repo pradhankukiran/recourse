@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import type { DocumentTimeline } from "@recourse/shared";
 import { ApiError, getTimeline } from "@/lib/api";
+import { MultiverseFlow } from "@/components/MultiverseFlow";
 
 type State =
   | { kind: "loading" }
@@ -58,12 +59,9 @@ export function TimelineView({ timelineId }: { timelineId: string }) {
   }
 
   const { timeline } = state;
-  const mainBranch = timeline.branches.find(
-    (b) => b.id === timeline.rootBranchId,
-  );
 
   return (
-    <main className="flex min-h-screen flex-col">
+    <main className="flex h-screen flex-col">
       <header className="flex items-center gap-4 border-b border-edge bg-bg-surface px-6 py-3">
         <Link
           href="/"
@@ -84,20 +82,8 @@ export function TimelineView({ timelineId }: { timelineId: string }) {
         </div>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
-        <section className="flex-1 p-8">
-          <div className="rounded-lg border border-dashed border-edge p-12 text-center text-sm text-ink-dim">
-            Timeline canvas coming next…
-          </div>
-          {mainBranch && (
-            <div className="mt-6 rounded-lg border border-edge bg-bg-surface p-4">
-              <p className="text-xs font-medium uppercase tracking-wide text-ink-dim">
-                Current posture
-              </p>
-              <p className="mt-2 text-sm text-ink-muted">{mainBranch.summary}</p>
-            </div>
-          )}
-        </section>
+      <div className="relative flex-1 overflow-hidden">
+        <MultiverseFlow timeline={timeline} />
       </div>
     </main>
   );
