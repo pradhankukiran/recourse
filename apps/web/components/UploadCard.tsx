@@ -1,9 +1,50 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type ChangeEvent, type DragEvent } from "react";
+import {
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+} from "react";
 import { AlertCircle, FileText, Upload } from "lucide-react";
 import { ApiError, uploadDocument } from "@/lib/api";
+
+const EXTRACTION_PHASES = [
+  "Reading the document…",
+  "Identifying dates, events, and obligations…",
+  "Mapping rights and risks…",
+  "Building your timeline…",
+];
+
+function ExtractionPending({ filename }: { filename: string }) {
+  const [phaseIndex, setPhaseIndex] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    const phaseInterval = setInterval(() => {
+      setPhaseIndex((i) => (i + 1) % EXTRACTION_PHASES.length);
+    }, 5000);
+    const tickInterval = setInterval(() => {
+      setElapsed((s) => s + 1);
+    }, 1000);
+    return () => {
+      clearInterval(phaseInterval);
+      clearInterval(tickInterval);
+    };
+  }, []);
+
+  return (
+    <div className="rounded-xl border border-edge bg-bg-surface p-10 text-center">
+      <FileText className="mx-auto mb-4 h-8 w-8 animate-pulse text-accent-main" />
+      <p className="text-sm text-ink">{EXTRACTION_PHASES[phaseIndex]}</p>
+      <p className="mt-2 text-xs text-ink-dim">
+        Working on <span className="font-medium">{filename}</span>. Typically
+        30–60 seconds. <span className="tabular-nums">{elapsed}s</span> elapsed.
+      </p>
+    </div>
+  );
+}
 
 type Status =
   | { kind: "idle" }
@@ -44,18 +85,7 @@ export function UploadCard() {
   }
 
   if (status.kind === "uploading") {
-    return (
-      <div className="rounded-xl border border-edge bg-bg-surface p-10 text-center">
-        <FileText className="mx-auto mb-4 h-8 w-8 text-accent-main" />
-        <p className="text-sm text-ink">
-          Extracting timeline from <span className="font-medium">{status.filename}</span>…
-        </p>
-        <p className="mt-2 text-xs text-ink-dim">
-          Claude is reading the document and identifying events. This usually
-          takes 30–60 seconds.
-        </p>
-      </div>
-    );
+    return <ExtractionPending filename={status.filename} />;
   }
 
   return (
