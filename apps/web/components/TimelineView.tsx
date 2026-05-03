@@ -7,6 +7,7 @@ import type { DocumentTimeline, TimelineBranch } from "@recourse/shared";
 import { ApiError, getTimeline } from "@/lib/api";
 import { MultiverseFlow } from "@/components/MultiverseFlow";
 import { Sidebar } from "@/components/Sidebar";
+import { TimelineStats } from "@/components/TimelineStats";
 
 type State =
   | { kind: "loading" }
@@ -111,8 +112,14 @@ function LoadedTimeline({
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        <div className="relative flex-1">
-          <MultiverseFlow timeline={timeline} />
+        <div className="flex flex-1 flex-col">
+          <TimelineStats
+            timeline={timeline}
+            selectedBranchId={selectedBranchId}
+          />
+          <div className="relative flex-1">
+            <MultiverseFlow timeline={timeline} />
+          </div>
         </div>
         <Sidebar
           timeline={timeline}
