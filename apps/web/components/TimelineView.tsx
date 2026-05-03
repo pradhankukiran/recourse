@@ -6,6 +6,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import type { DocumentTimeline } from "@recourse/shared";
 import { ApiError, getTimeline } from "@/lib/api";
 import { MultiverseFlow } from "@/components/MultiverseFlow";
+import { Sidebar } from "@/components/Sidebar";
 
 type State =
   | { kind: "loading" }
@@ -58,7 +59,19 @@ export function TimelineView({ timelineId }: { timelineId: string }) {
     );
   }
 
-  const { timeline } = state;
+  return <LoadedTimeline timeline={state.timeline} />;
+}
+
+function LoadedTimeline({ timeline }: { timeline: DocumentTimeline }) {
+  const [selectedBranchId, setSelectedBranchId] = useState(
+    timeline.rootBranchId,
+  );
+
+  useEffect(() => {
+    if (!timeline.branches.some((b) => b.id === selectedBranchId)) {
+      setSelectedBranchId(timeline.rootBranchId);
+    }
+  }, [timeline, selectedBranchId]);
 
   return (
     <main className="flex h-screen flex-col">
@@ -82,8 +95,15 @@ export function TimelineView({ timelineId }: { timelineId: string }) {
         </div>
       </header>
 
-      <div className="relative flex-1 overflow-hidden">
-        <MultiverseFlow timeline={timeline} />
+      <div className="flex flex-1 overflow-hidden">
+        <div className="relative flex-1">
+          <MultiverseFlow timeline={timeline} />
+        </div>
+        <Sidebar
+          timeline={timeline}
+          selectedBranchId={selectedBranchId}
+          onSelectBranch={setSelectedBranchId}
+        />
       </div>
     </main>
   );
