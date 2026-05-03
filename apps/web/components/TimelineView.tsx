@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import type { DocumentTimeline } from "@recourse/shared";
+import type { DocumentTimeline, TimelineBranch } from "@recourse/shared";
 import { ApiError, getTimeline } from "@/lib/api";
 import { MultiverseFlow } from "@/components/MultiverseFlow";
 import { Sidebar } from "@/components/Sidebar";
+import { WhatIfInput } from "@/components/WhatIfInput";
 
 type State =
   | { kind: "loading" }
@@ -62,16 +63,26 @@ export function TimelineView({ timelineId }: { timelineId: string }) {
   return <LoadedTimeline timeline={state.timeline} />;
 }
 
-function LoadedTimeline({ timeline }: { timeline: DocumentTimeline }) {
-  const [selectedBranchId, setSelectedBranchId] = useState(
-    timeline.rootBranchId,
-  );
+function LoadedTimeline({
+  timeline: initial,
+}: {
+  timeline: DocumentTimeline;
+}) {
+  const [timeline, setTimeline] = useState(initial);
+  const [selectedBranchId, setSelectedBranchId] = useState(initial.rootBranchId);
 
   useEffect(() => {
-    if (!timeline.branches.some((b) => b.id === selectedBranchId)) {
-      setSelectedBranchId(timeline.rootBranchId);
-    }
-  }, [timeline, selectedBranchId]);
+    setTimeline(initial);
+    setSelectedBranchId(initial.rootBranchId);
+  }, [initial]);
+
+  function handleBranchCreated(branch: TimelineBranch) {
+    setTimeline((current) => ({
+      ...current,
+      branches: [...current.branches, branch],
+    }));
+    setSelectedBranchId(branch.id);
+  }
 
   return (
     <main className="flex h-screen flex-col">
@@ -98,6 +109,11 @@ function LoadedTimeline({ timeline }: { timeline: DocumentTimeline }) {
       <div className="flex flex-1 overflow-hidden">
         <div className="relative flex-1">
           <MultiverseFlow timeline={timeline} />
+          <WhatIfInput
+            timelineId={timeline.id}
+            parentBranchId={selectedBranchId}
+            onBranchCreated={handleBranchCreated}
+          />
         </div>
         <Sidebar
           timeline={timeline}
