@@ -14,6 +14,7 @@ import "@xyflow/react/dist/style.css";
 import type { DocumentTimeline } from "@recourse/shared";
 import { documentThumbnailUrl } from "@/lib/api";
 import { branchCode } from "@/lib/branchCode";
+import { DateAxisTickNode, type DateAxisTickData } from "./DateAxisTickNode";
 import { DocumentNode, type DocumentNodeData } from "./DocumentNode";
 import { EventNode, type EventNodeData } from "./EventNode";
 import { LaneLabelNode, type LaneLabelData } from "./LaneLabelNode";
@@ -24,6 +25,7 @@ const nodeTypes = {
   laneLabel: LaneLabelNode,
   todayMarker: TodayMarkerNode,
   document: DocumentNode,
+  dateTick: DateAxisTickNode,
 };
 
 const LANE_HEIGHT = 280;
@@ -247,6 +249,36 @@ function buildGraph(timeline: DocumentTimeline): {
       },
     });
   });
+
+  const earliestEventDate = new Date(earliestEvent);
+  const latestEvent = Math.max(...allEvents.map((e) => dateMs(e.date)));
+  const tickY = ordered.length * LANE_HEIGHT + 20;
+  let tickCursor = new Date(
+    earliestEventDate.getFullYear(),
+    Math.floor(earliestEventDate.getMonth() / 3) * 3,
+    1,
+  );
+  while (tickCursor.getTime() <= latestEvent) {
+    const isYearStart = tickCursor.getMonth() === 0;
+    const quarter = Math.floor(tickCursor.getMonth() / 3) + 1;
+    const label = isYearStart
+      ? String(tickCursor.getFullYear())
+      : `Q${quarter}`;
+    const sublabel = isYearStart ? "YEAR" : `${tickCursor.getFullYear()}`;
+    nodes.push({
+      id: `tick::${tickCursor.toISOString()}`,
+      type: "dateTick",
+      position: { x: timeToX(tickCursor.getTime()), y: tickY },
+      data: { label, sublabel, isMajor: isYearStart } satisfies DateAxisTickData,
+      selectable: false,
+      draggable: false,
+    });
+    tickCursor = new Date(
+      tickCursor.getFullYear(),
+      tickCursor.getMonth() + 3,
+      1,
+    );
+  }
 
   return { nodes, edges };
 }
