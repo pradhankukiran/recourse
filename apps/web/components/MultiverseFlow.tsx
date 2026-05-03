@@ -21,9 +21,9 @@ const nodeTypes = {
   todayMarker: TodayMarkerNode,
 };
 
-const LANE_HEIGHT = 200;
-const MIN_NODE_GAP = 240;
-const TARGET_TIMELINE_WIDTH = 1800;
+const LANE_HEIGHT = 280;
+const MIN_NODE_GAP = 300;
+const TARGET_TIMELINE_WIDTH = 2000;
 const MAX_DAY_PIXELS = 8;
 const LANE_LABEL_WIDTH = 200;
 

@@ -32,12 +32,13 @@ function formatDate(iso: string): string {
 export function EventNode({ data }: { data: EventNodeData }) {
   const { event, branch } = data;
   const isMain = branch.kind === "main";
-  const categoryClass = CATEGORY_COLORS[event.category] ?? CATEGORY_COLORS.other;
+  const categoryClass =
+    CATEGORY_COLORS[event.category] ?? CATEGORY_COLORS.other;
 
   return (
     <div
       className={[
-        "w-[220px] border-2 border-edge p-3 shadow-brutal-sm",
+        "w-[280px] border-2 border-edge p-3 shadow-brutal-sm",
         isMain ? "bg-bg-surface" : "bg-accent-whatif/25",
       ].join(" ")}
     >
@@ -46,6 +47,7 @@ export function EventNode({ data }: { data: EventNodeData }) {
         position={Position.Left}
         className="!h-3 !w-3 !border-2 !border-edge !bg-bg-surface"
       />
+
       <div className="mb-2 flex items-center justify-between gap-2">
         <span
           className={[
@@ -55,21 +57,44 @@ export function EventNode({ data }: { data: EventNodeData }) {
         >
           {event.category}
         </span>
-        <span className="text-[10px] font-bold text-ink">
+        <span className="text-[11px] font-bold text-ink">
           {formatDate(event.date)}
         </span>
       </div>
+
       <p className="text-sm font-bold leading-snug text-ink">{event.title}</p>
+
       {event.description && (
-        <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-ink-muted">
+        <p className="mt-1.5 line-clamp-3 text-[11px] leading-relaxed text-ink-muted">
           {event.description}
         </p>
       )}
-      {event.sourcePage !== undefined && (
-        <p className="mt-1.5 text-[10px] font-black uppercase tracking-wider text-ink-dim">
-          p. {event.sourcePage}
-        </p>
+
+      {event.legalEffect && (
+        <div className="mt-2 border-2 border-edge bg-bg-tint px-2 py-1.5">
+          <div className="text-[9px] font-black uppercase tracking-widest text-ink-dim">
+            Legal effect
+          </div>
+          <p className="mt-0.5 line-clamp-3 text-[11px] leading-relaxed text-ink">
+            {event.legalEffect}
+          </p>
+        </div>
       )}
+
+      {event.sourceText && (
+        <div className="mt-2 border-l-4 border-edge pl-2">
+          <p className="line-clamp-2 text-[10px] italic leading-snug text-ink-muted">
+            “{event.sourceText}”
+          </p>
+        </div>
+      )}
+
+      {event.sourcePage !== undefined && (
+        <div className="mt-2 text-[10px] font-black uppercase tracking-widest text-ink-dim">
+          p. {event.sourcePage}
+        </div>
+      )}
+
       <Handle
         type="source"
         position={Position.Right}
