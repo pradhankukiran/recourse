@@ -22,3 +22,34 @@
     color: theme("colors.ink.DEFAULT");
   }
 }
+
+@layer components {
+  .react-flow__controls {
+    border: 2px solid theme("colors.edge.DEFAULT") !important;
+    border-radius: 0 !important;
+    box-shadow: 2px 2px 0 0 theme("colors.edge.DEFAULT") !important;
+    overflow: hidden;
+    background: theme("colors.bg.surface");
+  }
+
+  .react-flow__controls-button {
+    background: theme("colors.bg.surface");
+    border: none;
+    border-bottom: 2px solid theme("colors.edge.DEFAULT");
+    width: 30px;
+    height: 30px;
+    fill: theme("colors.ink.DEFAULT");
+  }
+
+  .react-flow__controls-button:last-child {
+    border-bottom: none;
+  }
+
+  .react-flow__controls-button:hover {
+    background: theme("colors.accent.whatif");
+  }
+
+  .react-flow__attribution {
+    display: none;
+  }
+}

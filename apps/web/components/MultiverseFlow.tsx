@@ -68,16 +68,20 @@ function buildGraph(timeline: DocumentTimeline): {
 
       if (i > 0) {
         const prev = sorted[i - 1];
-        const stroke =
-          branch.kind === "main" ? "#60a5fa" : "#f59e0b";
+        const stroke = branch.kind === "main" ? "#3b82f6" : "#f59e0b";
         edges.push({
           id: `${branch.id}::${prev.id}->${event.id}`,
           source: `${branch.id}::${prev.id}`,
           target: id,
           type: "smoothstep",
           animated: branch.kind !== "main",
-          style: { stroke, strokeWidth: 2 },
-          markerEnd: { type: MarkerType.ArrowClosed, color: stroke },
+          style: { stroke, strokeWidth: 3 },
+          markerEnd: {
+            type: MarkerType.ArrowClosed,
+            color: stroke,
+            width: 18,
+            height: 18,
+          },
         });
       }
     });
@@ -90,7 +94,7 @@ export function MultiverseFlow({ timeline }: { timeline: DocumentTimeline }) {
   const { nodes, edges } = useMemo(() => buildGraph(timeline), [timeline]);
 
   return (
-    <div className="h-full w-full">
+    <div className="h-full w-full bg-bg">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -103,11 +107,8 @@ export function MultiverseFlow({ timeline }: { timeline: DocumentTimeline }) {
         nodesDraggable={false}
         nodesConnectable={false}
       >
-        <Background gap={24} size={1} color="#1f1f1f" />
-        <Controls
-          showInteractive={false}
-          className="!rounded-md !border !border-edge !bg-bg-surface"
-        />
+        <Background gap={24} size={1.5} color="#d1d5db" />
+        <Controls showInteractive={false} />
       </ReactFlow>
     </div>
   );
