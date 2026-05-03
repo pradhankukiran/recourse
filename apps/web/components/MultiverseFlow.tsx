@@ -304,15 +304,15 @@ export function MultiverseFlow({ timeline }: { timeline: DocumentTimeline }) {
           id="minor"
           variant={BackgroundVariant.Dots}
           gap={25}
-          size={1}
-          color="#e5e7eb"
+          size={1.5}
+          color="#cbd5e1"
         />
         <Background
           id="major"
           variant={BackgroundVariant.Cross}
-          gap={100}
-          size={6}
-          color="#cbd5e1"
+          gap={120}
+          size={10}
+          color="#64748b"
         />
         <Controls showInteractive={false} />
       </ReactFlow>
