@@ -18,6 +18,7 @@ import { DateAxisTickNode, type DateAxisTickData } from "./DateAxisTickNode";
 import { DocumentNode, type DocumentNodeData } from "./DocumentNode";
 import { EventNode, type EventNodeData } from "./EventNode";
 import { LaneLabelNode, type LaneLabelData } from "./LaneLabelNode";
+import { NoEventsNode, type NoEventsData } from "./NoEventsNode";
 import { TodayMarkerNode, type TodayMarkerData } from "./TodayMarkerNode";
 
 const nodeTypes = {
@@ -26,6 +27,7 @@ const nodeTypes = {
   todayMarker: TodayMarkerNode,
   document: DocumentNode,
   dateTick: DateAxisTickNode,
+  noEvents: NoEventsNode,
 };
 
 const LANE_HEIGHT = 280;
@@ -132,7 +134,7 @@ function buildGraph(timeline: DocumentTimeline): {
   edges: Edge[];
 } {
   const allEvents = timeline.branches.flatMap((b) => b.events);
-  if (allEvents.length === 0) return { nodes: [], edges: [] };
+  const hasEvents = allEvents.length > 0;
 
   const { timeToX, earliestEvent } = buildTimeMap(timeline);
   const today = startOfTodayMs();
@@ -249,6 +251,22 @@ function buildGraph(timeline: DocumentTimeline): {
       },
     });
   });
+
+  if (!hasEvents) {
+    nodes.push({
+      id: "no-events",
+      type: "noEvents",
+      position: { x: 60, y: ordered.length * LANE_HEIGHT / 2 - 60 },
+      data: {
+        message: "Claude couldn't extract any dated events from this document.",
+        detail:
+          "Likely a template, blank form, or document where every date is a placeholder. The sidebar still shows the legal posture and risks Claude identified. Try uploading a contract with concrete dates and parties to see the multiverse fork.",
+      } satisfies NoEventsData,
+      selectable: false,
+      draggable: false,
+    });
+    return { nodes, edges };
+  }
 
   const earliestEventDate = new Date(earliestEvent);
   const latestEvent = Math.max(...allEvents.map((e) => dateMs(e.date)));
