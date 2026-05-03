@@ -38,7 +38,9 @@ export function TimelineView({ timelineId }: { timelineId: string }) {
   if (state.kind === "loading") {
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-ink-muted" />
+        <div className="border-2 border-edge bg-bg-surface p-4 shadow-brutal-sm">
+          <Loader2 className="h-6 w-6 animate-spin text-ink" strokeWidth={2.5} />
+        </div>
       </div>
     );
   }
@@ -46,13 +48,13 @@ export function TimelineView({ timelineId }: { timelineId: string }) {
   if (state.kind === "error") {
     return (
       <div className="flex min-h-screen items-center justify-center px-6">
-        <div className="text-center">
-          <p className="text-sm text-risk-high">{state.message}</p>
+        <div className="border-2 border-edge bg-bg-surface p-6 text-center shadow-brutal">
+          <p className="font-semibold text-ink">{state.message}</p>
           <Link
             href="/"
-            className="mt-4 inline-flex items-center gap-2 text-sm text-ink-muted hover:text-ink"
+            className="mt-4 inline-flex items-center gap-2 border-2 border-edge bg-accent-whatif px-3 py-1.5 text-sm font-semibold text-ink shadow-brutal-sm transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal active:translate-x-0.5 active:translate-y-0.5 active:shadow-brutal-press"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" strokeWidth={2.5} />
             Back
           </Link>
         </div>
@@ -86,23 +88,26 @@ function LoadedTimeline({
 
   return (
     <main className="flex h-screen flex-col">
-      <header className="flex items-center gap-4 border-b border-edge bg-bg-surface px-6 py-3">
+      <header className="flex items-center gap-4 border-b-2 border-edge bg-bg-surface px-6 py-3">
         <Link
           href="/"
-          className="rounded-md p-1 text-ink-muted transition-colors hover:bg-bg-hover hover:text-ink"
+          className="border-2 border-edge bg-bg-surface p-1.5 text-ink shadow-brutal-sm transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-accent-whatif hover:shadow-brutal active:translate-x-0.5 active:translate-y-0.5 active:shadow-brutal-press"
           aria-label="Back to upload"
         >
-          <ArrowLeft className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" strokeWidth={2.5} />
         </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-base font-medium text-ink">
+          <h1 className="truncate text-base font-bold text-ink">
             {timeline.documentName}
           </h1>
-          <p className="text-xs text-ink-dim">
+          <p className="text-xs font-medium text-ink-muted">
             {timeline.branches.length} branch
             {timeline.branches.length === 1 ? "" : "es"} · uploaded{" "}
             {new Date(timeline.uploadedAt).toLocaleString()}
           </p>
+        </div>
+        <div className="border-2 border-edge bg-ink px-3 py-1 text-xs font-black uppercase tracking-widest text-bg-surface">
+          Recourse
         </div>
       </header>
 
