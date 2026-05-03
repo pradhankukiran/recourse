@@ -12,16 +12,36 @@ import {
 import "@xyflow/react/dist/style.css";
 import type { DocumentTimeline } from "@recourse/shared";
 import { EventNode, type EventNodeData } from "./EventNode";
+import { LaneLabelNode, type LaneLabelData } from "./LaneLabelNode";
+import { TodayMarkerNode, type TodayMarkerData } from "./TodayMarkerNode";
 
-const nodeTypes = { event: EventNode };
+const nodeTypes = {
+  event: EventNode,
+  laneLabel: LaneLabelNode,
+  todayMarker: TodayMarkerNode,
+};
 
-const LANE_HEIGHT = 180;
+const LANE_HEIGHT = 200;
 const MIN_NODE_GAP = 240;
 const TARGET_TIMELINE_WIDTH = 1800;
 const MAX_DAY_PIXELS = 8;
+const LANE_LABEL_WIDTH = 200;
 
 function dateMs(iso: string): number {
   return new Date(iso + "T00:00:00").getTime();
+}
+
+function startOfTodayMs(): number {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+function formatToday(): string {
+  return new Date().toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
 }
 
 function buildGraph(timeline: DocumentTimeline): {
@@ -32,8 +52,12 @@ function buildGraph(timeline: DocumentTimeline): {
   if (allEvents.length === 0) return { nodes: [], edges: [] };
 
   const dayMs = 1000 * 60 * 60 * 24;
-  const earliest = Math.min(...allEvents.map((e) => dateMs(e.date)));
-  const latest = Math.max(...allEvents.map((e) => dateMs(e.date)));
+  const today = startOfTodayMs();
+  const eventDates = allEvents.map((e) => dateMs(e.date));
+  const earliestEvent = Math.min(...eventDates);
+  const latestEvent = Math.max(...eventDates);
+  const earliest = Math.min(earliestEvent, today);
+  const latest = Math.max(latestEvent, today);
   const totalDays = Math.max(1, (latest - earliest) / dayMs);
   const dayPx = Math.min(MAX_DAY_PIXELS, TARGET_TIMELINE_WIDTH / totalDays);
 
@@ -52,6 +76,18 @@ function buildGraph(timeline: DocumentTimeline): {
     );
     const laneY = laneIndex * LANE_HEIGHT;
     let lastX = -Infinity;
+
+    nodes.push({
+      id: `lane::${branch.id}`,
+      type: "laneLabel",
+      position: { x: -LANE_LABEL_WIDTH, y: laneY },
+      data: {
+        branch,
+        isMain: branch.id === timeline.rootBranchId,
+      } satisfies LaneLabelData,
+      selectable: false,
+      draggable: false,
+    });
 
     sorted.forEach((event, i) => {
       const rawX = ((dateMs(event.date) - earliest) / dayMs) * dayPx;
@@ -87,6 +123,21 @@ function buildGraph(timeline: DocumentTimeline): {
     });
   });
 
+  const todayX = ((today - earliest) / dayMs) * dayPx + 110;
+  const totalHeight = ordered.length * LANE_HEIGHT + 80;
+  nodes.push({
+    id: "today-marker",
+    type: "todayMarker",
+    position: { x: todayX, y: -50 },
+    data: {
+      totalHeight,
+      label: `Today · ${formatToday()}`,
+    } satisfies TodayMarkerData,
+    selectable: false,
+    draggable: false,
+    zIndex: -1,
+  });
+
   return { nodes, edges };
 }
 
@@ -101,7 +152,7 @@ export function MultiverseFlow({ timeline }: { timeline: DocumentTimeline }) {
         nodeTypes={nodeTypes}
         proOptions={{ hideAttribution: true }}
         fitView
-        fitViewOptions={{ padding: 0.25 }}
+        fitViewOptions={{ padding: 0.15 }}
         minZoom={0.2}
         maxZoom={1.5}
         nodesDraggable={false}
