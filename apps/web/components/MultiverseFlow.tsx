@@ -27,11 +27,14 @@ const nodeTypes = {
 };
 
 const LANE_HEIGHT = 280;
-const MIN_NODE_GAP = 300;
-const TARGET_TIMELINE_WIDTH = 2000;
-const MAX_DAY_PIXELS = 8;
+const MIN_STRIDE = 320;
+const COMPRESS_THRESHOLD_DAYS = 60;
+const PROPORTIONAL_DAY_PX = 6;
+const MAX_COMPRESSED_DAYS = 365;
+const COMPRESSED_DAY_PX = 0.4;
 const LANE_LABEL_WIDTH = 200;
 const DOC_NODE_OFFSET = 460;
+const DAY_MS = 1000 * 60 * 60 * 24;
 
 function dateMs(iso: string): number {
   return new Date(iso + "T00:00:00").getTime();
@@ -58,6 +61,70 @@ function firstEventInBranch(branch: DocumentTimeline["branches"][number]) {
   )[0];
 }
 
+interface TimeMap {
+  timeToX: (ms: number) => number;
+  totalWidth: number;
+  earliestEvent: number;
+}
+
+function buildTimeMap(timeline: DocumentTimeline): TimeMap {
+  const today = startOfTodayMs();
+  const allEvents = timeline.branches.flatMap((b) => b.events);
+  const eventDates = allEvents.map((e) => dateMs(e.date));
+  const earliestEvent = eventDates.length
+    ? Math.min(...eventDates)
+    : today;
+
+  const anchors = Array.from(new Set([today, ...eventDates])).sort(
+    (a, b) => a - b,
+  );
+  const xByAnchor = new Map<number, number>();
+  let canvasX = 0;
+  xByAnchor.set(anchors[0], 0);
+
+  for (let i = 1; i < anchors.length; i++) {
+    const days = (anchors[i] - anchors[i - 1]) / DAY_MS;
+    let stride: number;
+    if (days <= COMPRESS_THRESHOLD_DAYS) {
+      stride = days * PROPORTIONAL_DAY_PX;
+    } else {
+      stride =
+        COMPRESS_THRESHOLD_DAYS * PROPORTIONAL_DAY_PX +
+        Math.min(days - COMPRESS_THRESHOLD_DAYS, MAX_COMPRESSED_DAYS) *
+          COMPRESSED_DAY_PX;
+    }
+    stride = Math.max(stride, MIN_STRIDE);
+    canvasX += stride;
+    xByAnchor.set(anchors[i], canvasX);
+  }
+
+  function timeToX(ms: number): number {
+    const exact = xByAnchor.get(ms);
+    if (exact !== undefined) return exact;
+    if (ms <= anchors[0]) {
+      const days = (anchors[0] - ms) / DAY_MS;
+      return -days * PROPORTIONAL_DAY_PX;
+    }
+    if (ms >= anchors[anchors.length - 1]) {
+      const days = (ms - anchors[anchors.length - 1]) / DAY_MS;
+      return canvasX + days * PROPORTIONAL_DAY_PX;
+    }
+    for (let i = 0; i < anchors.length - 1; i++) {
+      if (ms >= anchors[i] && ms <= anchors[i + 1]) {
+        const t0 = anchors[i];
+        const t1 = anchors[i + 1];
+        const x0 = xByAnchor.get(t0) ?? 0;
+        const x1 = xByAnchor.get(t1) ?? 0;
+        const ratio = t1 === t0 ? 0 : (ms - t0) / (t1 - t0);
+        return x0 + ratio * (x1 - x0);
+      }
+    }
+    return canvasX;
+  }
+
+  return { timeToX, totalWidth: canvasX, earliestEvent };
+}
+
 function buildGraph(timeline: DocumentTimeline): {
   nodes: Node[];
   edges: Edge[];
@@ -65,15 +132,8 @@ function buildGraph(timeline: DocumentTimeline): {
   const allEvents = timeline.branches.flatMap((b) => b.events);
   if (allEvents.length === 0) return { nodes: [], edges: [] };
 
-  const dayMs = 1000 * 60 * 60 * 24;
+  const { timeToX, earliestEvent } = buildTimeMap(timeline);
   const today = startOfTodayMs();
-  const eventDates = allEvents.map((e) => dateMs(e.date));
-  const earliestEvent = Math.min(...eventDates);
-  const latestEvent = Math.max(...eventDates);
-  const earliest = Math.min(earliestEvent, today);
-  const latest = Math.max(latestEvent, today);
-  const totalDays = Math.max(1, (latest - earliest) / dayMs);
-  const dayPx = Math.min(MAX_DAY_PIXELS, TARGET_TIMELINE_WIDTH / totalDays);
 
   const ordered = [...timeline.branches].sort((a, b) => {
     if (a.id === timeline.rootBranchId) return -1;
@@ -89,7 +149,6 @@ function buildGraph(timeline: DocumentTimeline): {
       (a, b) => dateMs(a.date) - dateMs(b.date),
     );
     const laneY = laneIndex * LANE_HEIGHT;
-    let lastX = -Infinity;
 
     nodes.push({
       id: `lane::${branch.id}`,
@@ -105,13 +164,10 @@ function buildGraph(timeline: DocumentTimeline): {
     });
 
     sorted.forEach((event, i) => {
-      const rawX = ((dateMs(event.date) - earliest) / dayMs) * dayPx;
-      const x = Math.max(rawX, lastX + MIN_NODE_GAP);
-      lastX = x;
-
+      const x = timeToX(dateMs(event.date));
       const id = `${branch.id}::${event.id}`;
       const dayOffset = Math.round(
-        (dateMs(event.date) - earliestEvent) / dayMs,
+        (dateMs(event.date) - earliestEvent) / DAY_MS,
       );
       nodes.push({
         id,
@@ -141,7 +197,7 @@ function buildGraph(timeline: DocumentTimeline): {
     });
   });
 
-  const todayX = ((today - earliest) / dayMs) * dayPx + 110;
+  const todayX = timeToX(today) + 110;
   const totalHeight = ordered.length * LANE_HEIGHT + 90;
   nodes.push({
     id: "today-marker",
