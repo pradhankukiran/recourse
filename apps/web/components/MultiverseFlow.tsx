@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import {
   Background,
+  BackgroundVariant,
   Controls,
   MarkerType,
   ReactFlow,
@@ -211,7 +212,20 @@ export function MultiverseFlow({ timeline }: { timeline: DocumentTimeline }) {
         nodesDraggable={false}
         nodesConnectable={false}
       >
-        <Background gap={24} size={1.5} color="#d1d5db" />
+        <Background
+          id="minor"
+          variant={BackgroundVariant.Dots}
+          gap={25}
+          size={1}
+          color="#e5e7eb"
+        />
+        <Background
+          id="major"
+          variant={BackgroundVariant.Cross}
+          gap={100}
+          size={6}
+          color="#cbd5e1"
+        />
         <Controls showInteractive={false} />
       </ReactFlow>
     </div>
