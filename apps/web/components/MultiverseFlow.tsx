@@ -12,6 +12,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import type { DocumentTimeline } from "@recourse/shared";
 import { documentThumbnailUrl } from "@/lib/api";
+import { branchCode } from "@/lib/branchCode";
 import { DocumentNode, type DocumentNodeData } from "./DocumentNode";
 import { EventNode, type EventNodeData } from "./EventNode";
 import { LaneLabelNode, type LaneLabelData } from "./LaneLabelNode";
@@ -98,6 +99,7 @@ function buildGraph(timeline: DocumentTimeline): {
       data: {
         branch,
         isMain: branch.id === timeline.rootBranchId,
+        code: branchCode(laneIndex),
       } satisfies LaneLabelData,
       selectable: false,
       draggable: false,
@@ -109,11 +111,14 @@ function buildGraph(timeline: DocumentTimeline): {
       lastX = x;
 
       const id = `${branch.id}::${event.id}`;
+      const dayOffset = Math.round(
+        (dateMs(event.date) - earliestEvent) / dayMs,
+      );
       nodes.push({
         id,
         type: "event",
         position: { x, y: laneY },
-        data: { event, branch } satisfies EventNodeData,
+        data: { event, branch, dayOffset } satisfies EventNodeData,
       });
 
       if (i > 0) {

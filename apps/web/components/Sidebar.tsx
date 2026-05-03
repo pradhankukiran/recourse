@@ -7,6 +7,7 @@ import type {
   RiskFlag,
   TimelineBranch,
 } from "@recourse/shared";
+import { branchCode } from "@/lib/branchCode";
 import { ForkComposer } from "./ForkComposer";
 
 interface SidebarProps {
@@ -61,10 +62,11 @@ export function Sidebar({
         label="Branches"
       >
         <ul className="flex flex-col gap-2">
-          {orderedBranches.map((b) => (
+          {orderedBranches.map((b, i) => (
             <BranchRow
               key={b.id}
               branch={b}
+              code={branchCode(i)}
               isMain={b.id === timeline.rootBranchId}
               isActive={b.id === selectedBranchId}
               onClick={() => onSelectBranch(b.id)}
@@ -141,11 +143,13 @@ function Section({
 
 function BranchRow({
   branch,
+  code,
   isMain,
   isActive,
   onClick,
 }: {
   branch: TimelineBranch;
+  code: string;
   isMain: boolean;
   isActive: boolean;
   onClick: () => void;
@@ -156,7 +160,7 @@ function BranchRow({
         type="button"
         onClick={onClick}
         className={[
-          "flex w-full items-center gap-2 border-2 border-edge px-3 py-2 text-left text-sm transition-all",
+          "flex w-full items-center gap-2 border-2 border-edge px-2 py-2 text-left text-sm transition-all",
           isActive
             ? "bg-ink font-semibold text-bg-surface shadow-brutal-sm"
             : "bg-bg-surface font-medium text-ink hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-accent-whatif/30 hover:shadow-brutal-sm",
@@ -164,11 +168,13 @@ function BranchRow({
       >
         <span
           className={[
-            "h-3 w-3 shrink-0 border-2",
+            "flex h-7 w-7 shrink-0 items-center justify-center border-2 font-mono text-sm font-black",
             isActive ? "border-bg-surface" : "border-edge",
-            isMain ? "bg-accent-main" : "bg-accent-whatif",
+            isMain ? "bg-accent-main text-bg-surface" : "bg-accent-whatif text-ink",
           ].join(" ")}
-        />
+        >
+          {code}
+        </span>
         <span className="truncate">
           {isMain ? "Main timeline" : branch.hypothetical ?? "What-if branch"}
         </span>

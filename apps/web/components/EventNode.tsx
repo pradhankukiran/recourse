@@ -6,6 +6,7 @@ import type { TimelineBranch, TimelineEvent } from "@recourse/shared";
 export type EventNodeData = {
   event: TimelineEvent;
   branch: TimelineBranch;
+  dayOffset: number;
 } & Record<string, unknown>;
 
 const CATEGORY_COLORS: Record<TimelineEvent["category"], string> = {
@@ -30,10 +31,11 @@ function formatDate(iso: string): string {
 }
 
 export function EventNode({ data }: { data: EventNodeData }) {
-  const { event, branch } = data;
+  const { event, branch, dayOffset } = data;
   const isMain = branch.kind === "main";
   const categoryClass =
     CATEGORY_COLORS[event.category] ?? CATEGORY_COLORS.other;
+  const offsetLabel = `T${dayOffset >= 0 ? "+" : ""}${dayOffset}d`;
 
   return (
     <div
@@ -57,9 +59,14 @@ export function EventNode({ data }: { data: EventNodeData }) {
         >
           {event.category}
         </span>
-        <span className="text-[11px] font-bold text-ink">
-          {formatDate(event.date)}
-        </span>
+        <div className="flex flex-col items-end leading-tight">
+          <span className="font-mono text-[10px] font-black uppercase tracking-wider text-ink">
+            {offsetLabel}
+          </span>
+          <span className="font-mono text-[10px] font-medium text-ink-muted">
+            {formatDate(event.date)}
+          </span>
+        </div>
       </div>
 
       <p className="text-sm font-bold leading-snug text-ink">{event.title}</p>
