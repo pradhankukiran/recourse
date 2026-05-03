@@ -1,6 +1,6 @@
 import { dirname } from "node:path";
 import { randomUUID } from "node:crypto";
-import type { RiskFlag, TimelineEvent } from "@recourse/shared";
+import type { RiskFlag, TimelineBranch, TimelineEvent } from "@recourse/shared";
 import { AgentError, runAgent } from "./agent.js";
 
 export interface ExtractedTimeline {
@@ -107,6 +107,61 @@ export async function extractTimeline(
   if (!result.structured || typeof result.structured !== "object") {
     throw new AgentError(
       "Timeline extraction returned no structured output",
+      result,
+    );
+  }
+
+  const data = result.structured as ClaudeExtractionPayload;
+
+  return {
+    events: data.events.map((event) => ({ ...event, id: randomUUID() })),
+    risks: data.risks,
+    summary: data.summary,
+  };
+}
+
+const WHATIF_SYSTEM_PROMPT = `You are a legal strategy assistant. The user already has an extracted timeline of events from a legal document, and they want to explore a hypothetical "what if" change to one fact.
+
+Produce an alternate timeline branch showing how rights, risks, and outcomes would shift if the hypothetical were true. The output schema is identical to the original timeline (events, risks, summary).
+
+Strict rules:
+- Keep events that would not change. Only modify or add events that follow from the hypothetical.
+- Recalculate risks based on the alternate facts.
+- Produce a 2-3 sentence summary of the alternate legal posture, contrasted briefly with the original.
+- Never invent dates, parties, or quotes that don't follow from the document or the hypothetical.
+- For events that came directly from the original document and are unchanged, preserve their sourceText and sourcePage.`;
+
+export async function buildWhatIfBranch(
+  baseBranch: TimelineBranch,
+  hypothetical: string,
+): Promise<ExtractedTimeline> {
+  const prompt = [
+    `Hypothetical: ${hypothetical}`,
+    "",
+    "Original timeline:",
+    JSON.stringify(
+      {
+        events: baseBranch.events,
+        risks: baseBranch.risks,
+        summary: baseBranch.summary,
+      },
+      null,
+      2,
+    ),
+  ].join("\n");
+
+  const result = await runAgent(prompt, {
+    systemPrompt: WHATIF_SYSTEM_PROMPT,
+    tools: [],
+    outputFormat: {
+      type: "json_schema",
+      schema: EXTRACTION_SCHEMA as unknown as Record<string, unknown>,
+    },
+  });
+
+  if (!result.structured || typeof result.structured !== "object") {
+    throw new AgentError(
+      "What-if branch returned no structured output",
       result,
     );
   }
