@@ -1,5 +1,8 @@
 import type { DocumentTimeline, TimelineBranch } from "@recourse/shared";
 
+const BACKEND_URL =
+  process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:3001";
+
 export class ApiError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -9,8 +12,11 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(input: RequestInfo, init?: RequestInit): Promise<T> {
-  const res = await fetch(input, { cache: "no-store", ...init });
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${BACKEND_URL}${path}`, {
+    cache: "no-store",
+    ...init,
+  });
   const text = await res.text();
   let data: unknown;
   try {

@@ -1,3 +1,4 @@
+import cors from "cors";
 import express, {
   type ErrorRequestHandler,
   type NextFunction,
@@ -8,6 +9,8 @@ import { AgentError } from "./services/agent.js";
 import { uploadRouter } from "./routes/upload.js";
 import { timelineRouter } from "./routes/timeline.js";
 import { whatifRouter } from "./routes/whatif.js";
+
+const localhostOrigin = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 const jsonErrorHandler: ErrorRequestHandler = (
   err: unknown,
@@ -27,6 +30,18 @@ const jsonErrorHandler: ErrorRequestHandler = (
 
 export function createApp() {
   const app = express();
+
+  app.use(
+    cors({
+      origin: (origin, cb) => {
+        if (!origin || localhostOrigin.test(origin)) {
+          cb(null, true);
+        } else {
+          cb(new Error(`CORS: origin ${origin} not allowed`));
+        }
+      },
+    }),
+  );
 
   app.use(express.json({ limit: "20mb" }));
 
