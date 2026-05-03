@@ -148,4 +148,4 @@ Neo-brutalist: gray-100 canvas, white surfaces, 2px black borders everywhere, ha
 
 ## LICENSE
 
-TBD.
+[MIT](LICENSE) — fork it, ship it, sell it, do whatever. Just keep the copyright notice.
