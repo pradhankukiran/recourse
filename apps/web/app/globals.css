@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   html,
@@ -15,11 +15,10 @@
   body {
     background: theme("colors.bg.DEFAULT");
     color: theme("colors.ink.DEFAULT");
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   ::selection {
-    background: theme("colors.accent.main");
-    color: theme("colors.bg.DEFAULT");
+    background: theme("colors.accent.whatif");
+    color: theme("colors.ink.DEFAULT");
   }
 }
