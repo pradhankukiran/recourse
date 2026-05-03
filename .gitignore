@@ -8,6 +8,8 @@ dist/
 build/
 out/
 .next/
+.turbo/
+.vercel/
 
 # TypeScript
 *.tsbuildinfo
@@ -21,23 +23,35 @@ pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Environment
+# Environment / secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
 
 # Editor / OS
 .vscode/
 .idea/
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
 Thumbs.db
+ehthumbs.db
+Desktop.ini
 *.swp
 *.swo
 
 # Runtime / user data
 uploads/
 
-# Misc
+# Coverage / cache
 coverage/
 .cache/
-.turbo/
+.eslintcache
+
+# Claude Code workspace
+.claude/
