@@ -58,3 +58,7 @@ export async function createWhatIfBranch(
     body: JSON.stringify({ hypothetical, parentBranchId }),
   });
 }
+
+export function documentThumbnailUrl(timelineId: string): string {
+  return `${BACKEND_URL}/api/documents/${timelineId}/thumbnail`;
+}

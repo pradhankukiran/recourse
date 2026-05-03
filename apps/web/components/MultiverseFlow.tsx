@@ -11,6 +11,8 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import type { DocumentTimeline } from "@recourse/shared";
+import { documentThumbnailUrl } from "@/lib/api";
+import { DocumentNode, type DocumentNodeData } from "./DocumentNode";
 import { EventNode, type EventNodeData } from "./EventNode";
 import { LaneLabelNode, type LaneLabelData } from "./LaneLabelNode";
 import { TodayMarkerNode, type TodayMarkerData } from "./TodayMarkerNode";
@@ -19,6 +21,7 @@ const nodeTypes = {
   event: EventNode,
   laneLabel: LaneLabelNode,
   todayMarker: TodayMarkerNode,
+  document: DocumentNode,
 };
 
 const LANE_HEIGHT = 280;
@@ -26,6 +29,7 @@ const MIN_NODE_GAP = 300;
 const TARGET_TIMELINE_WIDTH = 2000;
 const MAX_DAY_PIXELS = 8;
 const LANE_LABEL_WIDTH = 200;
+const DOC_NODE_OFFSET = 460;
 
 function dateMs(iso: string): number {
   return new Date(iso + "T00:00:00").getTime();
@@ -42,6 +46,16 @@ function formatToday(): string {
     month: "short",
     day: "numeric",
   });
+}
+
+function formatAnchorDate(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+function firstEventInBranch(branch: DocumentTimeline["branches"][number]) {
+  return [...branch.events].sort(
+    (a, b) => dateMs(a.date) - dateMs(b.date),
+  )[0];
 }
 
 function buildGraph(timeline: DocumentTimeline): {
@@ -136,6 +150,42 @@ function buildGraph(timeline: DocumentTimeline): {
     selectable: false,
     draggable: false,
     zIndex: -1,
+  });
+
+  const docCenterY = (ordered.length * LANE_HEIGHT) / 2 - 180;
+  nodes.push({
+    id: "doc-origin",
+    type: "document",
+    position: { x: -DOC_NODE_OFFSET, y: docCenterY },
+    data: {
+      documentName: timeline.documentName,
+      thumbnailUrl: documentThumbnailUrl(timeline.id),
+      anchorDate: formatAnchorDate(earliestEvent),
+    } satisfies DocumentNodeData,
+    selectable: false,
+    draggable: false,
+  });
+
+  ordered.forEach((branch) => {
+    const first = firstEventInBranch(branch);
+    if (!first) return;
+    edges.push({
+      id: `doc-origin->${branch.id}`,
+      source: "doc-origin",
+      target: `${branch.id}::${first.id}`,
+      type: "smoothstep",
+      style: {
+        stroke: "#0a0a0a",
+        strokeWidth: 2,
+        strokeDasharray: "6 4",
+      },
+      markerEnd: {
+        type: MarkerType.ArrowClosed,
+        color: "#0a0a0a",
+        width: 14,
+        height: 14,
+      },
+    });
   });
 
   return { nodes, edges };
