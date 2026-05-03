@@ -1,17 +1,19 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { GitBranch, ShieldAlert, Sparkles } from "lucide-react";
+import { GitBranch, GitFork, ShieldAlert, Sparkles } from "lucide-react";
 import type {
   DocumentTimeline,
   RiskFlag,
   TimelineBranch,
 } from "@recourse/shared";
+import { ForkComposer } from "./ForkComposer";
 
 interface SidebarProps {
   timeline: DocumentTimeline;
   selectedBranchId: string;
   onSelectBranch: (id: string) => void;
+  onBranchCreated: (branch: TimelineBranch) => void;
 }
 
 const RISK_BG: Record<RiskFlag["level"], string> = {
@@ -30,6 +32,7 @@ export function Sidebar({
   timeline,
   selectedBranchId,
   onSelectBranch,
+  onBranchCreated,
 }: SidebarProps) {
   const branch = timeline.branches.find((b) => b.id === selectedBranchId);
   if (!branch) return null;
@@ -41,8 +44,22 @@ export function Sidebar({
   });
 
   return (
-    <aside className="flex h-full w-[380px] shrink-0 flex-col gap-5 overflow-y-auto border-l-2 border-edge bg-bg-surface p-5">
-      <Section icon={<GitBranch className="h-3.5 w-3.5" strokeWidth={2.5} />} label="Branches">
+    <aside className="flex h-full w-[400px] shrink-0 flex-col gap-5 overflow-y-auto border-l-2 border-edge bg-bg-surface p-5">
+      <Section
+        icon={<GitFork className="h-3.5 w-3.5" strokeWidth={2.5} />}
+        label="Fork a branch"
+      >
+        <ForkComposer
+          timelineId={timeline.id}
+          parentBranchId={selectedBranchId}
+          onBranchCreated={onBranchCreated}
+        />
+      </Section>
+
+      <Section
+        icon={<GitBranch className="h-3.5 w-3.5" strokeWidth={2.5} />}
+        label="Branches"
+      >
         <ul className="flex flex-col gap-2">
           {orderedBranches.map((b) => (
             <BranchRow
@@ -56,7 +73,10 @@ export function Sidebar({
         </ul>
       </Section>
 
-      <Section icon={<Sparkles className="h-3.5 w-3.5" strokeWidth={2.5} />} label="Posture">
+      <Section
+        icon={<Sparkles className="h-3.5 w-3.5" strokeWidth={2.5} />}
+        label="Posture"
+      >
         <div className="border-2 border-edge bg-bg-tint p-3">
           <p className="text-sm leading-relaxed text-ink">{branch.summary}</p>
         </div>

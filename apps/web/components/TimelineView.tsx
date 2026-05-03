@@ -7,7 +7,6 @@ import type { DocumentTimeline, TimelineBranch } from "@recourse/shared";
 import { ApiError, getTimeline } from "@/lib/api";
 import { MultiverseFlow } from "@/components/MultiverseFlow";
 import { Sidebar } from "@/components/Sidebar";
-import { WhatIfInput } from "@/components/WhatIfInput";
 
 type State =
   | { kind: "loading" }
@@ -114,16 +113,12 @@ function LoadedTimeline({
       <div className="flex flex-1 overflow-hidden">
         <div className="relative flex-1">
           <MultiverseFlow timeline={timeline} />
-          <WhatIfInput
-            timelineId={timeline.id}
-            parentBranchId={selectedBranchId}
-            onBranchCreated={handleBranchCreated}
-          />
         </div>
         <Sidebar
           timeline={timeline}
           selectedBranchId={selectedBranchId}
           onSelectBranch={setSelectedBranchId}
+          onBranchCreated={handleBranchCreated}
         />
       </div>
     </main>
