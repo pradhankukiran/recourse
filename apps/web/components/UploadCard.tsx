@@ -35,12 +35,17 @@ function ExtractionPending({ filename }: { filename: string }) {
   }, []);
 
   return (
-    <div className="rounded-xl border border-edge bg-bg-surface p-10 text-center">
-      <FileText className="mx-auto mb-4 h-8 w-8 animate-pulse text-accent-main" />
-      <p className="text-sm text-ink">{EXTRACTION_PHASES[phaseIndex]}</p>
-      <p className="mt-2 text-xs text-ink-dim">
-        Working on <span className="font-medium">{filename}</span>. Typically
-        30–60 seconds. <span className="tabular-nums">{elapsed}s</span> elapsed.
+    <div className="border-2 border-edge bg-bg-surface p-10 text-center shadow-brutal">
+      <div className="mx-auto mb-4 inline-flex border-2 border-edge bg-accent-main p-3 shadow-brutal-sm">
+        <FileText className="h-6 w-6 animate-pulse text-bg-surface" strokeWidth={2.5} />
+      </div>
+      <p className="text-base font-bold text-ink">
+        {EXTRACTION_PHASES[phaseIndex]}
+      </p>
+      <p className="mt-2 text-sm text-ink-muted">
+        Working on <span className="font-semibold text-ink">{filename}</span>.
+        Typically 30–60 seconds.{" "}
+        <span className="font-mono tabular-nums text-ink">{elapsed}s</span> elapsed.
       </p>
     </div>
   );
@@ -102,18 +107,20 @@ export function UploadCard() {
         onDragLeave={() => setIsDragging(false)}
         onDrop={onDrop}
         className={[
-          "flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed p-12 text-center transition-colors",
+          "flex cursor-pointer flex-col items-center gap-4 border-2 border-edge bg-bg-surface p-12 text-center transition-all",
           isDragging
-            ? "border-accent-main bg-bg-surface"
-            : "border-edge bg-bg-surface hover:border-edge-strong",
+            ? "translate-x-1 translate-y-1 bg-accent-whatif/30 shadow-brutal-press"
+            : "shadow-brutal hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal-hover",
         ].join(" ")}
       >
-        <Upload className="h-7 w-7 text-ink-muted" />
+        <div className="inline-flex border-2 border-edge bg-accent-whatif p-3 shadow-brutal-sm">
+          <Upload className="h-6 w-6 text-ink" strokeWidth={2.5} />
+        </div>
         <div>
-          <p className="text-sm font-medium text-ink">
+          <p className="text-base font-bold text-ink">
             Drop a legal document or click to browse
           </p>
-          <p className="mt-1 text-xs text-ink-dim">PDF only · up to 20 MB</p>
+          <p className="mt-1 text-sm text-ink-muted">PDF only · up to 20 MB</p>
         </div>
         <input
           type="file"
@@ -123,8 +130,8 @@ export function UploadCard() {
         />
       </label>
       {status.kind === "error" && (
-        <div className="mt-3 flex items-center gap-2 rounded-lg border border-risk-high/30 bg-risk-high/10 p-3 text-sm text-risk-high">
-          <AlertCircle className="h-4 w-4 shrink-0" />
+        <div className="mt-4 flex items-center gap-2 border-2 border-edge bg-risk-high px-3 py-2 text-sm font-semibold text-bg-surface shadow-brutal-sm">
+          <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={2.5} />
           <span>{status.message}</span>
         </div>
       )}
