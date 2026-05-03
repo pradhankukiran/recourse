@@ -42,11 +42,9 @@ function startOfTodayMs(): number {
   return d.getTime();
 }
 
-function formatToday(): string {
-  return new Date().toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
+function todayIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 function formatAnchorDate(ms: number): string {
@@ -143,14 +141,14 @@ function buildGraph(timeline: DocumentTimeline): {
   });
 
   const todayX = ((today - earliest) / dayMs) * dayPx + 110;
-  const totalHeight = ordered.length * LANE_HEIGHT + 80;
+  const totalHeight = ordered.length * LANE_HEIGHT + 90;
   nodes.push({
     id: "today-marker",
     type: "todayMarker",
-    position: { x: todayX, y: -50 },
+    position: { x: todayX, y: -70 },
     data: {
       totalHeight,
-      label: `Today · ${formatToday()}`,
+      isoDate: todayIso(),
     } satisfies TodayMarkerData,
     selectable: false,
     draggable: false,
