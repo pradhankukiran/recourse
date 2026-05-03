@@ -16,8 +16,9 @@ import { EventNode, type EventNodeData } from "./EventNode";
 const nodeTypes = { event: EventNode };
 
 const LANE_HEIGHT = 180;
-const DAY_PIXELS = 6;
 const MIN_NODE_GAP = 240;
+const TARGET_TIMELINE_WIDTH = 1800;
+const MAX_DAY_PIXELS = 8;
 
 function dateMs(iso: string): number {
   return new Date(iso + "T00:00:00").getTime();
@@ -30,8 +31,11 @@ function buildGraph(timeline: DocumentTimeline): {
   const allEvents = timeline.branches.flatMap((b) => b.events);
   if (allEvents.length === 0) return { nodes: [], edges: [] };
 
-  const earliest = Math.min(...allEvents.map((e) => dateMs(e.date)));
   const dayMs = 1000 * 60 * 60 * 24;
+  const earliest = Math.min(...allEvents.map((e) => dateMs(e.date)));
+  const latest = Math.max(...allEvents.map((e) => dateMs(e.date)));
+  const totalDays = Math.max(1, (latest - earliest) / dayMs);
+  const dayPx = Math.min(MAX_DAY_PIXELS, TARGET_TIMELINE_WIDTH / totalDays);
 
   const ordered = [...timeline.branches].sort((a, b) => {
     if (a.id === timeline.rootBranchId) return -1;
@@ -50,7 +54,7 @@ function buildGraph(timeline: DocumentTimeline): {
     let lastX = -Infinity;
 
     sorted.forEach((event, i) => {
-      const rawX = ((dateMs(event.date) - earliest) / dayMs) * DAY_PIXELS;
+      const rawX = ((dateMs(event.date) - earliest) / dayMs) * dayPx;
       const x = Math.max(rawX, lastX + MIN_NODE_GAP);
       lastX = x;
 
